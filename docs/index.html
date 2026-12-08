@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lookahead Window Sweep for Toy Online Batching</title>
+<style>
+body{font:17px/1.55 Georgia,serif;max-width:760px;margin:2.2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse}td{border:1px solid #bbb;padding:.25rem .6rem;font:15px ui-monospace,Menlo,monospace}
+img,video{max-width:100%;height:auto}.note{background:#f4f4f4;padding:.7rem 1rem;border-left:4px solid #999}
+a{color:#0b4f9c}footer{margin-top:2.5rem;color:#555;font-size:.9rem}
+</style></head><body>
+<h1>Lookahead Window Sweep for Toy Online Batching</h1>
+<p>On synthetic Poisson arrivals, the demo measures how far a simple windowed planner stays from the exact offline optimum for flow time as the lookahead window grows and as predicted arrival times get noisy.</p>
+<p class="note">A small toy illustration on synthetic data. Inspired by Christou et al., Online Batching with Lookahead: Adversarial Limits and Stochastic Gains (arXiv:2610.16013).
+It is not a reproduction of that paper and does not use its data or results.</p>
+<h2>What the demo does</h2><p>A toy single-server batching model (capacity 4, every batch takes 1 time unit, cost is total flow time) runs on synthetic Poisson arrivals with fixed seeds, 2000 jobs per run, at loads 0.5 and 0.8. An exact offline optimum comes from a dynamic program over consecutive first-come-first-served groups. A generic windowed planner (re-plan the optimum over the queue plus visible arrivals, start a batch only if the plan says start now) is swept over windows 0 to 3 batch times. Window 0 reduces to serving whenever the server is free. A second sweep adds Gaussian noise to predicted arrival times at a fixed window of 1.5. The script prints relative gaps to the offline optimum, writes results/results.json, and plots both sweeps on a log scale in results/figure.png. The toy shows what this setup does and nothing more.</p>
+<h2>What it showed (synthetic data, one toy setup)</h2>
+<table><tr><td>Batch capacity (jobs per batch)</td><td>4</td></tr><tr><td>Jobs per simulation run</td><td>2000</td></tr><tr><td>Offline optimum mean flow time, load 0.8 (time units)</td><td>1.57674</td></tr><tr><td>Relative gap to optimum, load 0.5, window 0</td><td>0.16942</td></tr><tr><td>Relative gap to optimum, load 0.5, window 1</td><td>0.01346</td></tr><tr><td>Relative gap to optimum, load 0.5, window 3</td><td>0.00182</td></tr><tr><td>Relative gap to optimum, load 0.8, window 0</td><td>0.14739</td></tr><tr><td>Relative gap to optimum, load 0.8, window 1</td><td>0.0236</td></tr><tr><td>Relative gap to optimum, load 0.8, window 3</td><td>0.00606</td></tr><tr><td>Relative gap, load 0.8, window 1.5, no noise</td><td>0.0168</td></tr><tr><td>Relative gap, load 0.8, window 1.5, noise sigma 1</td><td>0.11067</td></tr></table>
+<ul><li>In this toy run, with window 0 (serve whenever the server is free), the planner&#x27;s relative gap to the offline optimum was 0.1694 at load 0.5 and 0.1474 at load 0.8.</li><li>The gap shrank at every step as the lookahead window grew. At window 3 it was 0.0018 at load 0.5 and 0.0061 at load 0.8.</li><li>For every window above 0, the gap was larger at load 0.8 than at load 0.5 (for example 0.0236 versus 0.0135 at window 1).</li><li>At a fixed window of 1.5 and load 0.8, adding noise to predicted arrival times raised the gap step by step: 0.0168 with no noise, then 0.0243, 0.0547, 0.0741, and 0.1107 at sigma 1.00.</li><li>Even at the largest noise level tried, the gap (0.1107) stayed below the window 0 gap at the same load (0.1474).</li></ul>
+<p><img src="figure.png" alt="Figure from the demo run (synthetic data)"></p>
+
+<h2>Limits</h2><ul><li>This is a toy model (capacity 4, every batch takes 1 time unit) on synthetic Poisson arrivals the code generates. It uses 2000 jobs per run with fixed seeds, reports one value per setting and has no error bars.</li><li>It uses none of the paper&#x27;s data or experiments and does not implement or test the paper&#x27;s method. The windowed planner is a generic re-planning rule.</li><li>Only two loads, a handful of windows and five noise levels were tried, so the trends shown hold only for this setup.</li></ul>
+<h2>A small project we could try</h2>
+<p><strong>How lookahead gains change as arrivals get burstier</strong>. Between Poisson arrivals and worst case sequences, how does the flow time gap between windowed batching and the offline optimum shrink with window length, and can a simple burstiness statistic predict that rate?</p>
+<ol><li>Week 1: extend the toy simulator with exact offline optimum to Markov modulated and heavy tailed interarrival processes with tunable burstiness.</li><li>Week 2: sweep window length per burstiness level and fit a decay rate of the gap for each setting.</li><li>Week 3: test whether a dispersion index over one batch time predicts the fitted decay rate on held out settings.</li><li>Week 4: write a short note with code showing where decay looks exponential and where it flattens.</li></ol>
+<p><a href="proposal.pdf">Proposal as a one-page PDF</a></p>
+<h2>Code</h2><p><a href="https://github.com/aarushkandukoori/lookahead-batching-window-sweep-6013">https://github.com/aarushkandukoori/lookahead-batching-window-sweep-6013</a> (MIT license). Run it with
+<code>python3 src/run_demo.py</code>.</p>
+<footer>Made by Aarush Kandukoori, Carnegie Mellon University. Contact: akanduko@andrew.cmu.edu</footer>
+</body></html>

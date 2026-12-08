@@ -1,0 +1,13 @@
+{
+  "batch_capacity": 4,
+  "jobs_per_run": 2000,
+  "opt_flow_rho80": 1.57674,
+  "gap_rho50_w0": 0.16942,
+  "gap_rho50_w1": 0.01346,
+  "gap_rho50_w3": 0.00182,
+  "gap_rho80_w0": 0.14739,
+  "gap_rho80_w1": 0.0236,
+  "gap_rho80_w3": 0.00606,
+  "gap_noise_s0": 0.0168,
+  "gap_noise_s1": 0.11067
+}
